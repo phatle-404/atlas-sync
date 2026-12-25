@@ -6,13 +6,15 @@ from typing import Any
 
 import requests
 
-from src.settings import API_VERSION, BASE_URL
+from src.settings import ARTICLE_URL, ZENDESK_API_VERSION
 
 base_url = (
-    BASE_URL if BASE_URL.startswith(("http://", "https://")) else f"https://{BASE_URL}"
+    ARTICLE_URL
+    if ARTICLE_URL.startswith(("http://", "https://"))
+    else f"https://{ARTICLE_URL}"
 )
 GET_ARTICLES_URL = (
-    f"{base_url.rstrip('/')}/{API_VERSION.strip('/')}/help_center/articles.json"
+    f"{base_url.rstrip('/')}/{ZENDESK_API_VERSION.strip('/')}/help_center/articles.json"
 )
 
 

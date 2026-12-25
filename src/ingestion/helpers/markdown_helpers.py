@@ -79,7 +79,6 @@ def build_frontmatter(article: Article) -> str:
         "---",
         f"id: {article.id}",
         f"title: {json.dumps(article.title, ensure_ascii=False)}",
-        f"source_url: {json.dumps(article.source_url, ensure_ascii=False)}",
         f"updated_at: {json.dumps(updated_at, ensure_ascii=False)}",
         f"locale: {json.dumps(article.locale, ensure_ascii=False)}",
         f"section_id: {section_id}",

@@ -54,14 +54,16 @@ class ConversionTests(unittest.TestCase):
 
         self.assertIn("id: 12345\n", markdown)
         self.assertIn('title: "How to: \\"Use\\" <X> & More"\n', markdown)
-        self.assertIn(
-            'source_url: "https://support.optisigns.com/hc/en-us/articles/12345-Sample-Article"\n',
-            markdown,
-        )
+        self.assertNotIn("source_url:", markdown)
         self.assertIn('updated_at: "2026-12-07T22:56:50Z"\n', markdown)
         self.assertIn('labels: ["guide", "how-to"]\n', markdown)
         body = _body(markdown)
         self.assertIn(r'# How to: "Use" \<X\> & More', body)
+        self.assertIn(
+            "\nArticle URL: "
+            "https://support.optisigns.com/hc/en-us/articles/12345-Sample-Article\n",
+            body,
+        )
         self.assertIn("\n# Section One\n", body)
         self.assertIn("\n### Sub\n", body)
         self.assertIn("\n#### Detail\n", body)
@@ -261,7 +263,9 @@ class RealDataEndToEndTests(unittest.TestCase):
                 self.assertTrue(output_file.exists(), output_file)
                 text = output_file.read_text(encoding="utf-8")
                 self.assertTrue(text.startswith("---\n"))
-                self.assertIn(f'source_url: "{article.source_url}"', text)
+                self.assertNotIn("source_url:", text)
+                self.assertIn(f"\nArticle URL: {article.source_url}\n", text)
+                self.assertEqual(text.count("Article URL:"), 1)
                 self.assertIn(f"id: {article.id}\n", text)
                 self.assertNotRegex(text, r"(?m)^#{1,6} Related Articles\s*$")
                 self.assertNotRegex(text, r"(?m)^#{1,6} Related documentation\s*$")

@@ -39,6 +39,8 @@ def html_to_markdown(soup: BeautifulSoup, article: Article) -> str:
         build_frontmatter(article),
         "",
         f"# {escape_markdown_text(article.title)}",
+        "",
+        f"Article URL: {article.source_url}",
     ]
     if body:
         parts.extend(["", body])
