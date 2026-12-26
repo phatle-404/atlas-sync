@@ -16,7 +16,7 @@ from src.targets import (
 
 
 class TargetAllowlistTests(unittest.TestCase):
-    def test_repository_allowlist_has_30_unique_articles_including_sanity(
+    def test_repository_allowlist_has_40_unique_articles_including_sanity(
         self,
     ) -> None:
         article_ids = load_target_article_ids()
@@ -36,7 +36,7 @@ class TargetAllowlistTests(unittest.TestCase):
             with self.assertRaises(ValueError) as context:
                 load_target_article_ids(path)
 
-        self.assertIn("expected exactly 30", str(context.exception))
+        self.assertIn("expected exactly 40", str(context.exception))
 
     def test_rejects_duplicates(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -51,7 +51,7 @@ class TargetAllowlistTests(unittest.TestCase):
     def test_rejects_missing_sanity_article(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             path = Path(temp_dir) / "articles.json"
-            path.write_text(json.dumps(list(range(1, 31))), encoding="utf-8")
+            path.write_text(json.dumps(list(range(1, 41))), encoding="utf-8")
             with self.assertRaises(ValueError) as context:
                 load_target_article_ids(path)
 

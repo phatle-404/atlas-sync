@@ -115,14 +115,14 @@ class MainEntryPointTests(unittest.TestCase):
             [
                 "fetch",
                 "convert:(1, 2, 3)",
-                "validate:vs_explicit:atlas-sync-30",
+                "validate:vs_explicit:atlas-sync-40",
                 "sync:vs_explicit:(1, 2, 3):True:True",
             ],
         )
         targets_mock.assert_called_once_with()
         fetch_mock.assert_called_once_with()
         convert_mock.assert_called_once_with(target_ids)
-        store_mock.assert_called_once_with("vs_explicit", "atlas-sync-30")
+        store_mock.assert_called_once_with("vs_explicit", "atlas-sync-40")
         sync_mock.assert_called_once_with(
             "vs_explicit",
             target_ids,
@@ -161,7 +161,7 @@ class MainEntryPointTests(unittest.TestCase):
         self.assertEqual(exit_code, 0)
         self.assertEqual(error, "")
         self.assertIn("vs_created_or_reused", output)
-        resolve_mock.assert_called_once_with("", "atlas-sync-30")
+        resolve_mock.assert_called_once_with("", "atlas-sync-40")
         store_mock.assert_not_called()
 
     def test_upload_failures_return_1_after_printing_summary(self) -> None:

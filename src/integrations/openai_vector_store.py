@@ -17,7 +17,7 @@ from src.settings import OPENAI_API_KEY, OPENAI_BASE_URL
 
 UPLOAD_MAX_TOKENS_PER_CHUNK = 500
 UPLOAD_MAX_OVERLAP_TOKENS = 50
-DEFAULT_VECTOR_STORE_NAME = "atlas-sync-30"
+DEFAULT_VECTOR_STORE_NAME = "atlas-sync-40"
 
 _TERMINAL_STATUSES = frozenset({"completed", "failed", "cancelled", "expired"})
 

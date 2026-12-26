@@ -77,8 +77,8 @@ class ConvertSelectedArticlesTests(unittest.TestCase):
             count = convert_selected_articles(target_ids, raw_file, output_dir)
             files = list(output_dir.glob("*.md"))
 
-        self.assertEqual(count, 30)
-        self.assertEqual(len(files), 30)
+        self.assertEqual(count, 40)
+        self.assertEqual(len(files), 40)
         self.assertTrue(
             any(str(SANITY_ARTICLE_ID) in file.name for file in files)
         )

@@ -26,7 +26,7 @@ def _run_cli(*args: str) -> tuple[int, str]:
 
 class CreateStoreCliTests(unittest.TestCase):
     def test_creates_store_and_saves_id_when_env_is_empty(self) -> None:
-        store = SimpleNamespace(id="vs_abc123", name="atlas-sync-30")
+        store = SimpleNamespace(id="vs_abc123", name="atlas-sync-40")
         with (
             patch.object(create_store, "OPENAI_VECTOR_STORE_ID", ""),
             patch.object(
@@ -39,7 +39,7 @@ class CreateStoreCliTests(unittest.TestCase):
             exit_code, output = _run_cli()
 
         self.assertEqual(exit_code, 0)
-        get_or_create_vector_store.assert_called_once_with("atlas-sync-30")
+        get_or_create_vector_store.assert_called_once_with("atlas-sync-40")
         set_env_value.assert_called_once_with(
             "OPENAI_VECTOR_STORE_ID",
             "vs_abc123",
@@ -85,7 +85,7 @@ class CreateStoreCliTests(unittest.TestCase):
         self.assertIn("--force", output)
 
     def test_force_creates_new_store_and_overwrites_env(self) -> None:
-        store = SimpleNamespace(id="vs_new", name="atlas-sync-30")
+        store = SimpleNamespace(id="vs_new", name="atlas-sync-40")
         with (
             patch.object(create_store, "OPENAI_VECTOR_STORE_ID", "vs_existing"),
             patch.object(
@@ -104,14 +104,14 @@ class CreateStoreCliTests(unittest.TestCase):
 
         self.assertEqual(exit_code, 0)
         get_vector_store.assert_not_called()
-        create_vector_store.assert_called_once_with("atlas-sync-30")
+        create_vector_store.assert_called_once_with("atlas-sync-40")
         set_env_value.assert_called_once_with(
             "OPENAI_VECTOR_STORE_ID",
             "vs_new",
         )
 
     def test_creates_new_store_when_existing_id_no_longer_exists(self) -> None:
-        store = SimpleNamespace(id="vs_new", name="atlas-sync-30")
+        store = SimpleNamespace(id="vs_new", name="atlas-sync-40")
         with (
             patch.object(create_store, "OPENAI_VECTOR_STORE_ID", "vs_missing"),
             patch.object(create_store, "get_vector_store", return_value=None),
@@ -125,7 +125,7 @@ class CreateStoreCliTests(unittest.TestCase):
             exit_code, _ = _run_cli()
 
         self.assertEqual(exit_code, 0)
-        get_or_create_vector_store.assert_called_once_with("atlas-sync-30")
+        get_or_create_vector_store.assert_called_once_with("atlas-sync-40")
         set_env_value.assert_called_once_with(
             "OPENAI_VECTOR_STORE_ID",
             "vs_new",
@@ -149,7 +149,7 @@ class CreateStoreCliTests(unittest.TestCase):
         self.assertIn("boom", output)
 
     def test_env_write_error_returns_1_and_reports_store_id(self) -> None:
-        store = SimpleNamespace(id="vs_created", name="atlas-sync-30")
+        store = SimpleNamespace(id="vs_created", name="atlas-sync-40")
         with (
             patch.object(create_store, "OPENAI_VECTOR_STORE_ID", ""),
             patch.object(

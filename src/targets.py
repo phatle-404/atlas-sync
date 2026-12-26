@@ -11,12 +11,12 @@ from src.converter.models import Article
 from src.paths import TARGET_ARTICLE_FILE
 
 ARTICLE_LIST_FILE = TARGET_ARTICLE_FILE
-TARGET_ARTICLE_COUNT = 30
+TARGET_ARTICLE_COUNT = 40
 SANITY_ARTICLE_ID = 36501302096915
 
 
 def load_target_article_ids(path: Path = ARTICLE_LIST_FILE) -> tuple[int, ...]:
-    """Load and validate the fixed 30-article allowlist."""
+    """Load and validate the fixed 40-article allowlist."""
     raw_data: object = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(raw_data, list):
         raise TypeError(f"{path}: expected a JSON array of article IDs")

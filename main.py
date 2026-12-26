@@ -15,7 +15,7 @@ def build_parser() -> argparse.ArgumentParser:
     """Build the command-line parser without loading application settings."""
     parser = argparse.ArgumentParser(
         description=(
-            "Fetch Zendesk articles, convert the fixed 30 target articles to "
+            "Fetch Zendesk articles, convert the fixed 40 target articles to "
             "Markdown, and delta-synchronize them with an OpenAI Vector Store."
         )
     )
