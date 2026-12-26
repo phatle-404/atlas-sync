@@ -1,0 +1,91 @@
+2026-12-26T10:03:44.417Z [inf] Mounting volume on: /var/lib/containers/railwayapp/bind-mounts/0b51239e-e172-42a9-91cc-b441bb279d2c/vol_k547gn3ia3t40pai
+2026-12-26T10:03:44.417Z [inf] Starting Container
+2026-12-26T10:03:46.403Z [inf] ==> Fetching Zendesk articles...
+2026-12-26T10:03:46.403Z [inf] Fetched 30 articles. Total: 30
+2026-12-26T10:03:46.403Z [inf] Fetched 30 articles. Total: 60
+2026-12-26T10:03:46.403Z [inf] Fetched 30 articles. Total: 90
+2026-12-26T10:03:46.403Z [inf] Fetched 30 articles. Total: 120
+2026-12-26T10:03:46.403Z [inf] Fetched 30 articles. Total: 150
+2026-12-26T10:03:46.697Z [inf] Fetched 30 articles. Total: 180
+2026-12-26T10:03:46.761Z [inf] Fetched 30 articles. Total: 210
+2026-12-26T10:03:47.527Z [inf] Fetched 30 articles. Total: 240
+2026-12-26T10:03:47.527Z [inf] Fetched 30 articles. Total: 270
+2026-12-26T10:03:47.527Z [inf] Fetched 30 articles. Total: 300
+2026-12-26T10:03:47.647Z [inf] Fetched 30 articles. Total: 330
+2026-12-26T10:03:47.829Z [inf] Fetched 30 articles. Total: 360
+2026-12-26T10:03:48.463Z [inf] Fetched 30 articles. Total: 390
+2026-12-26T10:03:48.463Z [inf] Fetched 9 articles. Total: 399
+2026-12-26T10:03:48.463Z [inf] Saved 399 articles.
+2026-12-26T10:03:48.463Z [inf] ==> Converting 30 target articles to Markdown...
+2026-12-26T10:03:48.627Z [inf] Converted 30 articles to /data/markdown
+2026-12-26T10:03:48.627Z [inf] ==> Resolving OpenAI Vector Store named 'atlas-sync-30'...
+2026-12-26T10:03:49.589Z [inf] Using OpenAI Vector Store: vs_6b2f8dacc3e88191b6e2a7a8c814ac4f
+2026-12-26T10:03:49.589Z [inf] ==> Synchronizing target Markdown files...
+2026-12-26T10:03:49.884Z [inf]
+2026-12-26T10:03:49.884Z [inf] [1/30] skipped: how-to-put-live-tv-on-your-screens-with-optisigns-10159088954387.md
+2026-12-26T10:03:49.884Z [inf]
+2026-12-26T10:03:49.884Z [inf] [2/30] skipped: show-hide-downloading-status-on-your-player-12947300131731.md
+2026-12-26T10:03:49.884Z [inf]
+2026-12-26T10:03:49.884Z [inf] [3/30] skipped: how-to-enable-ssh-for-your-raspberry-pi-1500008008981.md
+2026-12-26T10:03:49.884Z [inf]
+2026-12-26T10:03:49.884Z [inf] [4/30] skipped: resolve-autostart-issues-on-your-android-tv-devices-1500009937122.md
+2026-12-26T10:03:49.886Z [inf]
+2026-12-26T10:03:49.886Z [inf] [5/30] skipped: cannot-find-the-optisigns-app-on-your-samsung-smart-tv-15268811715347.md
+2026-12-26T10:03:49.886Z [inf]
+2026-12-26T10:03:49.886Z [inf] [6/30] skipped: how-to-configure-multi-factor-authentication-with-your-optisigns-account-18381542133779.md
+2026-12-26T10:03:49.886Z [inf]
+2026-12-26T10:03:49.886Z [inf] [7/30] skipped: your-facebook-page-doesn-t-show-in-the-dropdown-list-20750060900883.md
+2026-12-26T10:03:49.886Z [inf]
+2026-12-26T10:03:49.887Z [inf] [8/30] skipped: how-to-manage-and-edit-your-playlist-settings-28295074995859.md
+2026-12-26T10:03:49.887Z [inf]
+2026-12-26T10:03:49.887Z [inf] [9/30] skipped: how-to-create-an-attract-screen-for-your-kiosk-29232460955539.md
+2026-12-26T10:04:09.723Z [inf]
+2026-12-26T10:04:09.723Z [inf] [10/30] added: assign-content-to-your-screens-360016375153.md
+2026-12-26T10:04:29.724Z [inf]
+2026-12-26T10:04:29.724Z [inf] [11/30] added: multi-users-invite-your-team-members-to-your-account-360016990233.md
+2026-12-26T10:04:49.783Z [inf]
+2026-12-26T10:04:49.783Z [inf] [12/30] added: advanced-security-managing-user-roles-360046356113.md
+2026-12-26T10:04:57.932Z [inf]
+2026-12-26T10:04:57.932Z [inf] [13/30] added: how-to-use-the-twitch-app-360046859534.md
+2026-12-26T10:05:38.258Z [inf]
+2026-12-26T10:05:38.258Z [inf] [14/30] added: whitelist-optisigns-ip-addresses-ports-360047275934.md
+2026-12-26T10:05:47.656Z [inf]
+2026-12-26T10:05:47.656Z [inf] [15/30] added: how-to-use-the-walls-io-app-360049159814.md
+2026-12-26T10:06:07.808Z [inf]
+2026-12-26T10:06:07.808Z [inf] [16/30] added: how-to-change-time-zone-on-your-raspberry-pi-device-360056655633.md
+2026-12-26T10:06:11.294Z [inf]
+2026-12-26T10:06:11.294Z [inf] [17/30] added: how-to-use-the-zendesk-app-360060919453.md
+2026-12-26T10:06:41.900Z [inf]
+2026-12-26T10:06:41.900Z [inf] [18/30] added: advanced-enforce-sso-login-for-your-account-360061576673.md
+2026-12-26T10:07:02.111Z [inf]
+2026-12-26T10:07:02.111Z [inf] [19/30] added: how-to-access-the-troubleshooting-page-of-the-optisigns-player-36501302096915.md
+2026-12-26T10:07:22.085Z [inf]
+2026-12-26T10:07:22.085Z [inf] [20/30] added: your-templates-42830652820115.md
+2026-12-26T10:07:29.358Z [inf]
+2026-12-26T10:07:29.358Z [inf] [21/30] added: how-to-moderate-your-social-media-feeds-4403015887763.md
+2026-12-26T10:07:49.581Z [inf]
+2026-12-26T10:07:49.581Z [inf] [22/30] added: setting-up-audit-logging-4403332894867.md
+2026-12-26T10:08:09.717Z [inf]
+2026-12-26T10:08:09.717Z [inf] [23/30] added: how-to-delete-your-account-from-optisigns-4404608957075.md
+2026-12-26T10:08:15.223Z [inf]
+2026-12-26T10:08:15.223Z [inf] [24/30] added: how-to-unpin-optisigns-app-on-your-managed-android-stick-player-4404827608467.md
+2026-12-26T10:08:35.149Z [inf]
+2026-12-26T10:08:35.149Z [inf] [25/30] added: graphql-api-tutorial-pair-and-assign-content-to-screen-4414553099667.md
+2026-12-26T10:08:54.897Z [inf]
+2026-12-26T10:08:54.897Z [inf] [26/30] added: how-to-get-the-list-of-playlists-where-the-asset-is-used-4472060158355.md
+2026-12-26T10:09:00.738Z [inf]
+2026-12-26T10:09:00.738Z [inf] [27/30] added: how-to-use-the-matterport-app-6091289267475.md
+2026-12-26T10:09:21.016Z [inf]
+2026-12-26T10:09:21.016Z [inf] [28/30] added: host-your-html-js-or-create-your-own-web-app-with-hosted-website-7592123111699.md
+2026-12-26T10:09:40.969Z [inf]
+2026-12-26T10:09:40.969Z [inf] [29/30] added: how-to-get-the-mac-address-on-your-media-player-8099928867475.md
+2026-12-26T10:10:11.344Z [inf]
+2026-12-26T10:10:11.344Z [inf] [30/30] added: how-to-use-the-video-stream-app-8369526604435.md
+2026-12-26T10:10:11.344Z [inf]
+2026-12-26T10:10:11.344Z [inf] OpenAI Vector Store: vs_6b2f8dacc3e88191b6e2a7a8c814ac4f
+2026-12-26T10:10:11.345Z [inf] Target files: 30 | added: 21 | updated: 0 | skipped: 9 | failed: 0
+2026-12-26T10:10:11.345Z [inf] Documents: completed=30, failed=0 | store verified: True
+2026-12-26T10:10:11.345Z [inf] Estimated chunks: 81 (local tiktoken estimate)
+2026-12-26T10:10:11.345Z [inf] Manifest saved to /data/manifest.json
+2026-12-26T10:10:11.345Z [inf] Log saved to /data/runs/20261226T100349826385Z/sync.jsonl
+2026-12-26T10:10:11.345Z [inf] Report saved to /data/runs/20261226T100349826385Z/report.json
