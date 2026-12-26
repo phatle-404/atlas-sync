@@ -35,7 +35,6 @@ def run_pipeline(
     from src.paths import MARKDOWN_DIR
     from src.scraper.fetch import fetch_and_save_articles
     from src.services.target_sync import sync_target_articles
-    from src.settings import OPENAI_VECTOR_STORE_ID
     from src.targets import load_target_article_ids
 
     target_article_ids = load_target_article_ids()
@@ -48,14 +47,10 @@ def run_pipeline(
     )
     convert_selected_articles(target_article_ids)
 
-    configured_store_id = OPENAI_VECTOR_STORE_ID.strip()
-    if configured_store_id:
-        progress("==> Validating pinned OpenAI Vector Store...")
-    else:
-        progress(
-            f"==> Resolving OpenAI Vector Store named {DEFAULT_VECTOR_STORE_NAME!r}..."
-        )
-    store = resolve_vector_store(configured_store_id, DEFAULT_VECTOR_STORE_NAME)
+    progress(
+        f"==> Resolving OpenAI Vector Store named {DEFAULT_VECTOR_STORE_NAME!r}..."
+    )
+    store = resolve_vector_store(DEFAULT_VECTOR_STORE_NAME)
 
     vector_store_id = store.id
     progress(f"Using OpenAI Vector Store: {vector_store_id}")

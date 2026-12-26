@@ -19,7 +19,6 @@ from src.services.target_sync import (  # noqa: E402
     TargetSyncSummary,
     sync_target_articles,
 )
-from src.settings import OPENAI_VECTOR_STORE_ID  # noqa: E402
 from src.targets import load_target_article_ids  # noqa: E402
 
 
@@ -60,10 +59,7 @@ def main() -> int:
 
     try:
         target_article_ids = load_target_article_ids()
-        store = resolve_vector_store(
-            OPENAI_VECTOR_STORE_ID,
-            DEFAULT_VECTOR_STORE_NAME,
-        )
+        store = resolve_vector_store(DEFAULT_VECTOR_STORE_NAME)
         summary = sync_target_articles(
             store.id,
             target_article_ids,

@@ -319,8 +319,9 @@ class OpenAIClientTests(unittest.TestCase):
         retrieve.assert_not_called()
         create.assert_not_called()
 
-    def test_get_or_create_errors_if_listed_store_cannot_be_retrieved(self) -> None:
+    def test_get_or_create_recreates_store_if_listed_store_disappeared(self) -> None:
         listed_store = SimpleNamespace(id="vs_gone", name="atlas-sync-30")
+        created_store = SimpleNamespace(id="vs_new", name="atlas-sync-30")
         with (
             patch.object(
                 store_client,
@@ -328,12 +329,16 @@ class OpenAIClientTests(unittest.TestCase):
                 return_value=[listed_store],
             ),
             patch.object(store_client, "get_vector_store", return_value=None),
-            patch.object(store_client, "create_vector_store") as create,
-            self.assertRaisesRegex(ValueError, "disappeared"),
+            patch.object(
+                store_client,
+                "create_vector_store",
+                return_value=created_store,
+            ) as create,
         ):
-            store_client.get_or_create_vector_store("atlas-sync-30")
+            result = store_client.get_or_create_vector_store("atlas-sync-30")
 
-        create.assert_not_called()
+        self.assertIs(result, created_store)
+        create.assert_called_once_with("atlas-sync-30")
 
     def test_get_or_create_errors_if_listed_store_was_renamed(self) -> None:
         listed_store = SimpleNamespace(id="vs_renamed", name="atlas-sync-30")
@@ -356,19 +361,7 @@ class OpenAIClientTests(unittest.TestCase):
 
         create.assert_not_called()
 
-    def test_resolve_vector_store_retrieves_configured_id(self) -> None:
-        store = SimpleNamespace(id="vs_pinned")
-        with (
-            patch.object(store_client, "get_vector_store", return_value=store) as get,
-            patch.object(store_client, "get_or_create_vector_store") as get_or_create,
-        ):
-            result = store_client.resolve_vector_store("vs_pinned", "atlas-sync-30")
-
-        self.assertIs(result, store)
-        get.assert_called_once_with("vs_pinned")
-        get_or_create.assert_not_called()
-
-    def test_resolve_vector_store_uses_named_lookup_without_configured_id(self) -> None:
+    def test_resolve_vector_store_uses_name_and_creates_if_missing(self) -> None:
         store = SimpleNamespace(id="vs_named")
         with (
             patch.object(
@@ -378,10 +371,10 @@ class OpenAIClientTests(unittest.TestCase):
             ) as get_or_create,
             patch.object(store_client, "get_vector_store") as get,
         ):
-            result = store_client.resolve_vector_store("  ", "atlas-sync-30")
+            result = store_client.resolve_vector_store("atlas-sync-40")
 
         self.assertIs(result, store)
-        get_or_create.assert_called_once_with("atlas-sync-30")
+        get_or_create.assert_called_once_with("atlas-sync-40")
         get.assert_not_called()
 
 

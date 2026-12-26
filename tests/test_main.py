@@ -10,7 +10,6 @@ from types import SimpleNamespace
 from unittest.mock import ANY, patch
 
 import main as main_module
-import src.settings as settings
 from src import targets as targets_module
 from src.converter import convert as convert_module
 from src.integrations import openai_vector_store
@@ -61,8 +60,8 @@ class MainEntryPointTests(unittest.TestCase):
         def convert(ids: tuple[int, ...]) -> None:
             events.append(f"convert:{ids}")
 
-        def validate_store(configured_id: str, store_name: str) -> object:
-            events.append(f"validate:{configured_id}:{store_name}")
+        def resolve_store(store_name: str) -> object:
+            events.append(f"resolve:{store_name}")
             return SimpleNamespace(id="vs_explicit")
 
         def sync(
@@ -97,14 +96,13 @@ class MainEntryPointTests(unittest.TestCase):
             patch.object(
                 openai_vector_store,
                 "resolve_vector_store",
-                side_effect=validate_store,
+                side_effect=resolve_store,
             ) as store_mock,
             patch.object(
                 target_sync,
                 "sync_target_articles",
                 side_effect=sync,
             ) as sync_mock,
-            patch.object(settings, "OPENAI_VECTOR_STORE_ID", "vs_explicit"),
         ):
             exit_code, output, error = self._run()
 
@@ -115,14 +113,14 @@ class MainEntryPointTests(unittest.TestCase):
             [
                 "fetch",
                 "convert:(1, 2, 3)",
-                "validate:vs_explicit:atlas-sync-40",
+                "resolve:atlas-sync-40",
                 "sync:vs_explicit:(1, 2, 3):True:True",
             ],
         )
         targets_mock.assert_called_once_with()
         fetch_mock.assert_called_once_with()
         convert_mock.assert_called_once_with(target_ids)
-        store_mock.assert_called_once_with("vs_explicit", "atlas-sync-40")
+        store_mock.assert_called_once_with("atlas-sync-40")
         sync_mock.assert_called_once_with(
             "vs_explicit",
             target_ids,
@@ -137,7 +135,7 @@ class MainEntryPointTests(unittest.TestCase):
         self.assertIn("Log saved to", output)
         self.assertIn("report.json", output)
 
-    def test_missing_store_id_resolves_named_store_and_runs_sync(self) -> None:
+    def test_resolves_named_store_and_runs_sync(self) -> None:
         store = SimpleNamespace(id="vs_created_or_reused")
         with (
             patch.object(
@@ -147,22 +145,19 @@ class MainEntryPointTests(unittest.TestCase):
             ),
             patch.object(fetch_module, "fetch_and_save_articles"),
             patch.object(convert_module, "convert_selected_articles"),
-            patch.object(openai_vector_store, "get_vector_store") as store_mock,
             patch.object(
                 openai_vector_store,
                 "resolve_vector_store",
                 return_value=store,
             ) as resolve_mock,
             patch.object(target_sync, "sync_target_articles", return_value=_summary()),
-            patch.object(settings, "OPENAI_VECTOR_STORE_ID", ""),
         ):
             exit_code, output, error = self._run()
 
         self.assertEqual(exit_code, 0)
         self.assertEqual(error, "")
         self.assertIn("vs_created_or_reused", output)
-        resolve_mock.assert_called_once_with("", "atlas-sync-40")
-        store_mock.assert_not_called()
+        resolve_mock.assert_called_once_with("atlas-sync-40")
 
     def test_upload_failures_return_1_after_printing_summary(self) -> None:
         failure = SyncFailure(
@@ -189,7 +184,6 @@ class MainEntryPointTests(unittest.TestCase):
                 "sync_target_articles",
                 return_value=_summary(failures=(failure,), verified=False),
             ),
-            patch.object(settings, "OPENAI_VECTOR_STORE_ID", "vs_resolved"),
         ):
             exit_code, output, error = self._run()
 
@@ -218,7 +212,6 @@ class MainEntryPointTests(unittest.TestCase):
                 "sync_target_articles",
                 return_value=_summary(verified=False),
             ),
-            patch.object(settings, "OPENAI_VECTOR_STORE_ID", "vs_resolved"),
         ):
             exit_code, output, _error = self._run()
 
@@ -249,7 +242,7 @@ class MainEntryPointTests(unittest.TestCase):
         store_mock.assert_not_called()
         sync_mock.assert_not_called()
 
-    def test_invalid_store_failure_stops_before_upload(self) -> None:
+    def test_store_resolution_failure_stops_before_upload(self) -> None:
         with (
             patch.object(
                 targets_module,
@@ -261,15 +254,14 @@ class MainEntryPointTests(unittest.TestCase):
             patch.object(
                 openai_vector_store,
                 "resolve_vector_store",
-                side_effect=ValueError("OpenAI Vector Store not found: vs_missing"),
+                side_effect=ValueError("Multiple OpenAI Vector Stores named"),
             ),
             patch.object(target_sync, "sync_target_articles") as sync_mock,
-            patch.object(settings, "OPENAI_VECTOR_STORE_ID", "vs_missing"),
         ):
             exit_code, _output, error = self._run()
 
         self.assertEqual(exit_code, 1)
-        self.assertIn("OpenAI Vector Store not found: vs_missing", error)
+        self.assertIn("Multiple OpenAI Vector Stores named", error)
         sync_mock.assert_not_called()
 
     def test_help_exits_zero_without_loading_settings(self) -> None:

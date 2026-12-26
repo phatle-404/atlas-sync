@@ -70,17 +70,14 @@ def get_or_create_vector_store(name: str) -> VectorStore:
         store_ids = ", ".join(sorted(store.id for store in matches))
         raise ValueError(
             f"Multiple OpenAI Vector Stores named {name!r} were found: "
-            f"{store_ids}. Set OPENAI_VECTOR_STORE_ID to select one explicitly."
+            f"{store_ids}. Remove or rename the duplicate stores."
         )
     if not matches:
         return create_vector_store(name)
 
     store = get_vector_store(matches[0].id)
     if store is None:
-        raise ValueError(
-            f"OpenAI Vector Store {matches[0].id} named {name!r} "
-            "disappeared before it could be retrieved."
-        )
+        return create_vector_store(name)
     if store.name != name:
         raise ValueError(
             f"OpenAI Vector Store {matches[0].id} was renamed before retrieval "
@@ -89,16 +86,9 @@ def get_or_create_vector_store(name: str) -> VectorStore:
     return store
 
 
-def resolve_vector_store(configured_id: str, default_name: str) -> VectorStore:
-    """Use a configured store ID, or resolve the dedicated named store."""
-    configured_id = configured_id.strip()
-    if not configured_id:
-        return get_or_create_vector_store(default_name)
-
-    store = get_vector_store(configured_id)
-    if store is None:
-        raise ValueError(f"OpenAI Vector Store not found: {configured_id}")
-    return store
+def resolve_vector_store(name: str) -> VectorStore:
+    """Resolve the dedicated named store, creating it when it no longer exists."""
+    return get_or_create_vector_store(name)
 
 
 def upload_file(filename: str, content: str) -> FileObject:
