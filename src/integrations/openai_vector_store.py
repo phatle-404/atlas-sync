@@ -53,6 +53,17 @@ def get_vector_store(vector_store_id: str) -> VectorStore | None:
         return None
 
 
+def find_vector_store_by_name(name: str) -> VectorStore | None:
+    """Return the newest Vector Store with the exact name, if one exists."""
+    page = get_client().vector_stores.list(limit=100)
+    matches: list[VectorStore] = []
+    for current_page in page.iter_pages():
+        matches.extend(store for store in current_page.data if store.name == name)
+    if not matches:
+        return None
+    return max(matches, key=lambda store: store.created_at)
+
+
 def upload_file(filename: str, content: str) -> FileObject:
     """Upload Markdown content to the OpenAI Files API."""
     return get_client().files.create(

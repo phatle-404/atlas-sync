@@ -3,16 +3,16 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import cast
 
 from bs4 import BeautifulSoup
 from markdownify import BACKSLASH
 
-from src.ingestion.helpers.constants import IMAGE_PARENT_TAGS, OUTPUT_DIR, RAW_FILE
-from src.ingestion.helpers.html_cleanup import clean_html, parse_html
-from src.ingestion.helpers.markdown_helpers import (
+from src.converter.constants import IMAGE_PARENT_TAGS
+from src.converter.html_cleanup import clean_html, parse_html
+from src.converter.markdown_helpers import (
     ArticleMarkdownConverter,
     article_filename,
     build_frontmatter,
@@ -20,7 +20,9 @@ from src.ingestion.helpers.markdown_helpers import (
     escape_markdown_text,
     normalize_markdown,
 )
-from src.ingestion.models import Article
+from src.converter.models import Article
+from src.paths import MARKDOWN_DIR, RAW_FILE
+from src.targets import select_target_articles
 
 
 def html_to_markdown(soup: BeautifulSoup, article: Article) -> str:
@@ -48,7 +50,7 @@ def html_to_markdown(soup: BeautifulSoup, article: Article) -> str:
 
 
 def save_markdown(
-    article: Article, markdown: str, output_dir: Path = OUTPUT_DIR
+    article: Article, markdown: str, output_dir: Path = MARKDOWN_DIR
 ) -> Path:
     """Write an article's Markdown file and return its path."""
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -87,11 +89,7 @@ def load_articles(raw_file: Path) -> tuple[Article, ...]:
     return tuple(articles)
 
 
-def convert_all_articles(
-    raw_file: Path = RAW_FILE, output_dir: Path = OUTPUT_DIR
-) -> int:
-    """Convert every raw article to a Markdown file and return the count."""
-    articles = load_articles(raw_file)
+def _convert_articles(articles: Sequence[Article], output_dir: Path) -> int:
     expected_files: set[str] = set()
     for article in articles:
         soup = parse_html(article.body_html)
@@ -106,3 +104,21 @@ def convert_all_articles(
 
     print(f"Converted {len(articles)} articles to {output_dir}")
     return len(articles)
+
+
+def convert_all_articles(
+    raw_file: Path = RAW_FILE, output_dir: Path = MARKDOWN_DIR
+) -> int:
+    """Convert every raw article to a Markdown file and return the count."""
+    return _convert_articles(load_articles(raw_file), output_dir)
+
+
+def convert_selected_articles(
+    article_ids: Sequence[int],
+    raw_file: Path = RAW_FILE,
+    output_dir: Path = MARKDOWN_DIR,
+) -> int:
+    """Convert only the articles in the fixed allowlist."""
+    articles = load_articles(raw_file)
+    selected_articles = select_target_articles(articles, article_ids)
+    return _convert_articles(selected_articles, output_dir)

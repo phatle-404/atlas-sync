@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from src.ingestion.models import Article
+from src.converter.models import Article
 
 
 def _raw(**overrides: object) -> dict[str, object]:

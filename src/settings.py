@@ -2,13 +2,9 @@ import os
 import re
 from pathlib import Path
 
-from dotenv import load_dotenv
+from src.paths import PROJECT_ROOT
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
 ENV_FILE = PROJECT_ROOT / ".env"
-
-# Load environment variables from .env
-load_dotenv(ENV_FILE)
 
 
 def _required_env(name: str) -> str:

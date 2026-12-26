@@ -221,6 +221,40 @@ class OpenAIClientTests(unittest.TestCase):
                 poll_interval=0,
             )
 
+    def test_find_vector_store_by_name_returns_newest_exact_match(self) -> None:
+        client = MagicMock()
+        page_one = MagicMock()
+        page_one.data = [
+            SimpleNamespace(id="vs_old", name="atlas-sync", created_at=10),
+            SimpleNamespace(id="vs_other", name="other", created_at=99),
+        ]
+        page_two = MagicMock()
+        page_two.data = [
+            SimpleNamespace(id="vs_new", name="atlas-sync", created_at=20),
+            SimpleNamespace(id="vs_similar", name="atlas-sync-old", created_at=100),
+        ]
+        page_one.iter_pages.return_value = iter([page_one, page_two])
+        client.vector_stores.list.return_value = page_one
+
+        with patch.object(store_client, "get_client", return_value=client):
+            result = store_client.find_vector_store_by_name("atlas-sync")
+
+        self.assertIsNotNone(result)
+        self.assertEqual(result.id, "vs_new")
+        client.vector_stores.list.assert_called_once_with(limit=100)
+
+    def test_find_vector_store_by_name_returns_none_when_absent(self) -> None:
+        client = MagicMock()
+        page = MagicMock()
+        page.data = [SimpleNamespace(id="vs_1", name="other", created_at=10)]
+        page.iter_pages.return_value = iter([page])
+        client.vector_stores.list.return_value = page
+
+        with patch.object(store_client, "get_client", return_value=client):
+            result = store_client.find_vector_store_by_name("atlas-sync")
+
+        self.assertIsNone(result)
+
 
 if __name__ == "__main__":
     unittest.main()

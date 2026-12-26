@@ -7,7 +7,7 @@ from urllib.parse import urljoin, urlsplit
 from bs4 import BeautifulSoup
 from bs4.element import Comment, NavigableString, Tag
 
-from src.ingestion.helpers.constants import (
+from src.converter.constants import (
     BARE_DOMAIN_RE,
     CHROME_TAGS,
     EMAIL_RE,

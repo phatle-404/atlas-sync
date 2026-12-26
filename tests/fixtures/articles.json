@@ -1,0 +1,22 @@
+[
+  {
+    "id": 12345,
+    "title": "Sample Article",
+    "html_url": "https://support.optisigns.com/hc/en-us/articles/12345-Sample-Article",
+    "updated_at": "2026-12-07T22:56:50Z",
+    "locale": "en-us",
+    "section_id": 99,
+    "label_names": ["guide", "how-to"],
+    "body": "<h2>What You'll Need</h2><p>Body one.</p>"
+  },
+  {
+    "id": 67890,
+    "title": "Second Sample",
+    "html_url": "https://support.optisigns.com/hc/en-us/articles/67890-Second-Sample",
+    "updated_at": "2026-12-08T10:15:00Z",
+    "locale": "en-us",
+    "section_id": 99,
+    "label_names": ["guide"],
+    "body": "<p>Body two.</p>"
+  }
+]

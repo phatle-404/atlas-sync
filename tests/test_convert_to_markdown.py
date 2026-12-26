@@ -6,16 +6,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from src.ingestion.convert import (
+from src.converter.convert import (
     convert_all_articles,
     html_to_markdown,
     load_articles,
     save_markdown,
 )
-from src.ingestion.helpers.constants import RAW_FILE
-from src.ingestion.helpers.html_cleanup import clean_html, parse_html
-from src.ingestion.helpers.markdown_helpers import article_filename, slugify
-from src.ingestion.models import Article
+from src.converter.html_cleanup import clean_html, parse_html
+from src.converter.markdown_helpers import article_filename, slugify
+from src.converter.models import Article
 
 
 def _article(body: str, *, title: str = "Sample Article") -> Article:
@@ -243,20 +242,21 @@ class ConversionTests(unittest.TestCase):
             self.assertEqual(output_file.read_text(encoding="utf-8"), markdown)
 
 
-class RealDataEndToEndTests(unittest.TestCase):
-    def test_loads_all_articles_and_converts_to_markdown_files(self) -> None:
-        articles = load_articles(RAW_FILE)
-        self.assertEqual(len(articles), 399)
+class FixtureEndToEndTests(unittest.TestCase):
+    def test_loads_fixture_articles_and_converts_to_markdown_files(self) -> None:
+        fixture_file = Path(__file__).parent / "fixtures" / "articles.json"
+        articles = load_articles(fixture_file)
+        self.assertEqual(len(articles), 2)
 
         with tempfile.TemporaryDirectory() as temp_dir:
             output_dir = Path(temp_dir)
             stale_file = output_dir / "stale.md"
             stale_file.write_text("old content", encoding="utf-8")
-            count = convert_all_articles(RAW_FILE, output_dir)
-            self.assertEqual(count, 399)
+            count = convert_all_articles(fixture_file, output_dir)
+            self.assertEqual(count, 2)
             self.assertFalse(stale_file.exists())
             files = list(output_dir.glob("*.md"))
-            self.assertEqual(len(files), 399)
+            self.assertEqual(len(files), 2)
 
             for article in articles:
                 output_file = output_dir / article_filename(article)
@@ -269,17 +269,7 @@ class RealDataEndToEndTests(unittest.TestCase):
                 self.assertIn(f"id: {article.id}\n", text)
                 self.assertNotRegex(text, r"(?m)^#{1,6} Related Articles\s*$")
                 self.assertNotRegex(text, r"(?m)^#{1,6} Related documentation\s*$")
-
-            sample = (
-                output_dir
-                / "how-to-use-trash-to-restore-deleted-content-58353855836307.md"
-            ).read_text(encoding="utf-8")
-            self.assertIn('<a id="WhatYoullNeed"></a>', sample)
-            self.assertIn("## What You'll Need", sample)
-            self.assertIn(
-                "[What You'll Need and How Trash Works](#WhatYoullNeed)", sample
-            )
-            self.assertNotIn("Related Articles", sample)
+                self.assertIn("Body", text)
 
 
 if __name__ == "__main__":

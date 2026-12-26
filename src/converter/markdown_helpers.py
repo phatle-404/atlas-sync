@@ -11,8 +11,8 @@ from typing import Protocol, cast
 from bs4.element import Tag
 from markdownify import MarkdownConverter
 
-from src.ingestion.helpers.constants import MARKDOWN_ESCAPE_RE, SLUG_RE
-from src.ingestion.models import Article
+from src.converter.constants import MARKDOWN_ESCAPE_RE, SLUG_RE
+from src.converter.models import Article
 
 
 class _MarkdownConverterBase(Protocol):

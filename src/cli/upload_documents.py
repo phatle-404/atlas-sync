@@ -1,4 +1,4 @@
-"""CLI entry point for synchronizing Markdown files with an OpenAI Vector Store."""
+"""CLI entry point for synchronizing the target articles with a Vector Store."""
 
 from __future__ import annotations
 
@@ -10,55 +10,64 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.services.vector_store import sync_markdown_files  # noqa: E402
+from src.paths import MARKDOWN_DIR  # noqa: E402
+from src.services.target_sync import (  # noqa: E402
+    TargetSyncSummary,
+    sync_target_articles,
+)
 from src.settings import OPENAI_VECTOR_STORE_ID  # noqa: E402
+from src.targets import load_target_article_ids  # noqa: E402
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(
-        description="Upload and synchronize Markdown files with an OpenAI Vector Store."
-    )
-    parser.add_argument(
-        "--reindex",
-        action="store_true",
-        help=(
-            "Reindex updated files by uploading the new version before "
-            "deleting the old one."
-        ),
-    )
-    args = parser.parse_args()
-
-    try:
-        summary = sync_markdown_files(
-            OPENAI_VECTOR_STORE_ID,
-            reindex=args.reindex,
-            progress=print,
-        )
-    except (FileNotFoundError, ValueError) as exc:
-        print(f"ERROR: {exc}")
-        return 1
-
+def print_upload_summary(summary: TargetSyncSummary) -> None:
+    """Print the outcome of one targeted delta synchronization run."""
     print(f"OpenAI Vector Store: {summary.vector_store_id}")
     print(
-        f"Markdown files: {summary.total_files} | "
-        f"uploaded: {summary.uploaded} | "
-        f"reindexed: {summary.reindexed} | "
-        f"skipped unchanged: {summary.skipped_unchanged} | "
-        f"skipped updated: {summary.skipped_updated} | "
+        f"Target files: {summary.target_files} | "
+        f"added: {summary.added} | "
+        f"updated: {summary.updated} | "
+        f"skipped: {summary.skipped} | "
         f"failed: {summary.failed}"
     )
     print(
         f"Documents: completed={summary.completed_documents}, "
-        f"failed={summary.failed_documents}"
+        f"failed={summary.failed_documents} | "
+        f"store verified: {summary.verified}"
     )
     print(f"Estimated chunks: {summary.estimated_chunks} (local tiktoken estimate)")
     for failure in summary.failures:
-        name = failure.file_name or failure.vector_store_file_id or "unknown"
-        print(f"ERROR [{name}]: {failure.error}")
+        name = failure.file_name or failure.article_id or "store"
+        print(f"ERROR [{name}] ({failure.stage}): {failure.error}")
+    if summary.manifest_path is not None:
+        print(f"Manifest saved to {summary.manifest_path}")
+    if summary.log_path is not None:
+        print(f"Log saved to {summary.log_path}")
     if summary.report_path is not None:
         print(f"Report saved to {summary.report_path}")
 
-    return 1 if summary.failures else 0
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description=(
+            "Synchronize the fixed target articles with an OpenAI Vector Store."
+        )
+    )
+    parser.parse_args()
+
+    try:
+        target_article_ids = load_target_article_ids()
+        summary = sync_target_articles(
+            OPENAI_VECTOR_STORE_ID,
+            target_article_ids,
+            MARKDOWN_DIR,
+            progress=print,
+        )
+    except Exception as exc:
+        print(f"ERROR: {exc}")
+        return 1
+
+    print_upload_summary(summary)
+    return 1 if summary.failures or not summary.verified else 0
 
 
 if __name__ == "__main__":
