@@ -28,7 +28,10 @@ def run_pipeline(
 ) -> TargetSyncSummary:
     """Run fetch, targeted convert, and manifest-driven synchronization once."""
     from src.converter.convert import convert_selected_articles
-    from src.integrations.openai_vector_store import get_vector_store
+    from src.integrations.openai_vector_store import (
+        DEFAULT_VECTOR_STORE_NAME,
+        resolve_vector_store,
+    )
     from src.paths import MARKDOWN_DIR
     from src.scraper.fetch import fetch_and_save_articles
     from src.services.target_sync import sync_target_articles
@@ -46,20 +49,20 @@ def run_pipeline(
     convert_selected_articles(target_article_ids)
 
     configured_store_id = OPENAI_VECTOR_STORE_ID.strip()
-    if not configured_store_id:
-        raise ValueError(
-            "OPENAI_VECTOR_STORE_ID is required. Create a dedicated clean store "
-            "with `python -m src.cli.create_store --name atlas-sync-30 --force` "
-            "and pin its ID in the environment."
+    if configured_store_id:
+        progress("==> Validating pinned OpenAI Vector Store...")
+    else:
+        progress(
+            f"==> Resolving OpenAI Vector Store named {DEFAULT_VECTOR_STORE_NAME!r}..."
         )
+    store = resolve_vector_store(configured_store_id, DEFAULT_VECTOR_STORE_NAME)
 
-    progress("==> Validating pinned OpenAI Vector Store...")
-    if get_vector_store(configured_store_id) is None:
-        raise ValueError(f"OpenAI Vector Store not found: {configured_store_id}")
+    vector_store_id = store.id
+    progress(f"Using OpenAI Vector Store: {vector_store_id}")
 
     progress("==> Synchronizing target Markdown files...")
     return sync_target_articles(
-        configured_store_id,
+        vector_store_id,
         target_article_ids,
         MARKDOWN_DIR,
         progress=progress,

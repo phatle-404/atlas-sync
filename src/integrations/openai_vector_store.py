@@ -17,6 +17,7 @@ from src.settings import OPENAI_API_KEY, OPENAI_BASE_URL
 
 UPLOAD_MAX_TOKENS_PER_CHUNK = 500
 UPLOAD_MAX_OVERLAP_TOKENS = 50
+DEFAULT_VECTOR_STORE_NAME = "atlas-sync-30"
 
 _TERMINAL_STATUSES = frozenset({"completed", "failed", "cancelled", "expired"})
 
@@ -53,15 +54,51 @@ def get_vector_store(vector_store_id: str) -> VectorStore | None:
         return None
 
 
-def find_vector_store_by_name(name: str) -> VectorStore | None:
-    """Return the newest Vector Store with the exact name, if one exists."""
+def find_vector_stores_by_name(name: str) -> list[VectorStore]:
+    """Return all Vector Stores with the exact name."""
     page = get_client().vector_stores.list(limit=100)
     matches: list[VectorStore] = []
     for current_page in page.iter_pages():
         matches.extend(store for store in current_page.data if store.name == name)
+    return matches
+
+
+def get_or_create_vector_store(name: str) -> VectorStore:
+    """Retrieve a uniquely named Vector Store or create it if none exists."""
+    matches = find_vector_stores_by_name(name)
+    if len(matches) > 1:
+        store_ids = ", ".join(sorted(store.id for store in matches))
+        raise ValueError(
+            f"Multiple OpenAI Vector Stores named {name!r} were found: "
+            f"{store_ids}. Set OPENAI_VECTOR_STORE_ID to select one explicitly."
+        )
     if not matches:
-        return None
-    return max(matches, key=lambda store: store.created_at)
+        return create_vector_store(name)
+
+    store = get_vector_store(matches[0].id)
+    if store is None:
+        raise ValueError(
+            f"OpenAI Vector Store {matches[0].id} named {name!r} "
+            "disappeared before it could be retrieved."
+        )
+    if store.name != name:
+        raise ValueError(
+            f"OpenAI Vector Store {matches[0].id} was renamed before retrieval "
+            f"(expected {name!r}, found {store.name!r})."
+        )
+    return store
+
+
+def resolve_vector_store(configured_id: str, default_name: str) -> VectorStore:
+    """Use a configured store ID, or resolve the dedicated named store."""
+    configured_id = configured_id.strip()
+    if not configured_id:
+        return get_or_create_vector_store(default_name)
+
+    store = get_vector_store(configured_id)
+    if store is None:
+        raise ValueError(f"OpenAI Vector Store not found: {configured_id}")
+    return store
 
 
 def upload_file(filename: str, content: str) -> FileObject:

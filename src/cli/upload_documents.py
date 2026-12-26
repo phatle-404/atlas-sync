@@ -10,6 +10,10 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.integrations.openai_vector_store import (  # noqa: E402
+    DEFAULT_VECTOR_STORE_NAME,
+    resolve_vector_store,
+)
 from src.paths import MARKDOWN_DIR  # noqa: E402
 from src.services.target_sync import (  # noqa: E402
     TargetSyncSummary,
@@ -56,8 +60,12 @@ def main() -> int:
 
     try:
         target_article_ids = load_target_article_ids()
-        summary = sync_target_articles(
+        store = resolve_vector_store(
             OPENAI_VECTOR_STORE_ID,
+            DEFAULT_VECTOR_STORE_NAME,
+        )
+        summary = sync_target_articles(
+            store.id,
             target_article_ids,
             MARKDOWN_DIR,
             progress=print,

@@ -221,7 +221,9 @@ class OpenAIClientTests(unittest.TestCase):
                 poll_interval=0,
             )
 
-    def test_find_vector_store_by_name_returns_newest_exact_match(self) -> None:
+    def test_find_vector_stores_by_name_returns_exact_matches_across_pages(
+        self,
+    ) -> None:
         client = MagicMock()
         page_one = MagicMock()
         page_one.data = [
@@ -237,13 +239,12 @@ class OpenAIClientTests(unittest.TestCase):
         client.vector_stores.list.return_value = page_one
 
         with patch.object(store_client, "get_client", return_value=client):
-            result = store_client.find_vector_store_by_name("atlas-sync")
+            result = store_client.find_vector_stores_by_name("atlas-sync")
 
-        self.assertIsNotNone(result)
-        self.assertEqual(result.id, "vs_new")
+        self.assertEqual([store.id for store in result], ["vs_old", "vs_new"])
         client.vector_stores.list.assert_called_once_with(limit=100)
 
-    def test_find_vector_store_by_name_returns_none_when_absent(self) -> None:
+    def test_find_vector_stores_by_name_returns_empty_when_absent(self) -> None:
         client = MagicMock()
         page = MagicMock()
         page.data = [SimpleNamespace(id="vs_1", name="other", created_at=10)]
@@ -251,9 +252,137 @@ class OpenAIClientTests(unittest.TestCase):
         client.vector_stores.list.return_value = page
 
         with patch.object(store_client, "get_client", return_value=client):
-            result = store_client.find_vector_store_by_name("atlas-sync")
+            result = store_client.find_vector_stores_by_name("atlas-sync")
 
-        self.assertIsNone(result)
+        self.assertEqual(result, [])
+
+    def test_get_or_create_retrieves_the_unique_named_store(self) -> None:
+        listed_store = SimpleNamespace(id="vs_listed", name="atlas-sync-30")
+        retrieved_store = SimpleNamespace(id="vs_retrieved", name="atlas-sync-30")
+        with (
+            patch.object(
+                store_client,
+                "find_vector_stores_by_name",
+                return_value=[listed_store],
+            ),
+            patch.object(
+                store_client,
+                "get_vector_store",
+                return_value=retrieved_store,
+            ) as retrieve,
+            patch.object(store_client, "create_vector_store") as create,
+        ):
+            result = store_client.get_or_create_vector_store("atlas-sync-30")
+
+        self.assertIs(result, retrieved_store)
+        retrieve.assert_called_once_with("vs_listed")
+        create.assert_not_called()
+
+    def test_get_or_create_creates_store_when_no_match_exists(self) -> None:
+        created_store = SimpleNamespace(id="vs_new", name="atlas-sync-30")
+        with (
+            patch.object(
+                store_client,
+                "find_vector_stores_by_name",
+                return_value=[],
+            ),
+            patch.object(
+                store_client,
+                "create_vector_store",
+                return_value=created_store,
+            ) as create,
+            patch.object(store_client, "get_vector_store") as retrieve,
+        ):
+            result = store_client.get_or_create_vector_store("atlas-sync-30")
+
+        self.assertIs(result, created_store)
+        create.assert_called_once_with("atlas-sync-30")
+        retrieve.assert_not_called()
+
+    def test_get_or_create_rejects_duplicate_named_stores(self) -> None:
+        matches = [
+            SimpleNamespace(id="vs_a", name="atlas-sync-30"),
+            SimpleNamespace(id="vs_b", name="atlas-sync-30"),
+        ]
+        with (
+            patch.object(
+                store_client,
+                "find_vector_stores_by_name",
+                return_value=matches,
+            ),
+            patch.object(store_client, "get_vector_store") as retrieve,
+            patch.object(store_client, "create_vector_store") as create,
+            self.assertRaisesRegex(ValueError, "Multiple OpenAI Vector Stores"),
+        ):
+            store_client.get_or_create_vector_store("atlas-sync-30")
+
+        retrieve.assert_not_called()
+        create.assert_not_called()
+
+    def test_get_or_create_errors_if_listed_store_cannot_be_retrieved(self) -> None:
+        listed_store = SimpleNamespace(id="vs_gone", name="atlas-sync-30")
+        with (
+            patch.object(
+                store_client,
+                "find_vector_stores_by_name",
+                return_value=[listed_store],
+            ),
+            patch.object(store_client, "get_vector_store", return_value=None),
+            patch.object(store_client, "create_vector_store") as create,
+            self.assertRaisesRegex(ValueError, "disappeared"),
+        ):
+            store_client.get_or_create_vector_store("atlas-sync-30")
+
+        create.assert_not_called()
+
+    def test_get_or_create_errors_if_listed_store_was_renamed(self) -> None:
+        listed_store = SimpleNamespace(id="vs_renamed", name="atlas-sync-30")
+        retrieved_store = SimpleNamespace(id="vs_renamed", name="other-name")
+        with (
+            patch.object(
+                store_client,
+                "find_vector_stores_by_name",
+                return_value=[listed_store],
+            ),
+            patch.object(
+                store_client,
+                "get_vector_store",
+                return_value=retrieved_store,
+            ),
+            patch.object(store_client, "create_vector_store") as create,
+            self.assertRaisesRegex(ValueError, "renamed before retrieval"),
+        ):
+            store_client.get_or_create_vector_store("atlas-sync-30")
+
+        create.assert_not_called()
+
+    def test_resolve_vector_store_retrieves_configured_id(self) -> None:
+        store = SimpleNamespace(id="vs_pinned")
+        with (
+            patch.object(store_client, "get_vector_store", return_value=store) as get,
+            patch.object(store_client, "get_or_create_vector_store") as get_or_create,
+        ):
+            result = store_client.resolve_vector_store("vs_pinned", "atlas-sync-30")
+
+        self.assertIs(result, store)
+        get.assert_called_once_with("vs_pinned")
+        get_or_create.assert_not_called()
+
+    def test_resolve_vector_store_uses_named_lookup_without_configured_id(self) -> None:
+        store = SimpleNamespace(id="vs_named")
+        with (
+            patch.object(
+                store_client,
+                "get_or_create_vector_store",
+                return_value=store,
+            ) as get_or_create,
+            patch.object(store_client, "get_vector_store") as get,
+        ):
+            result = store_client.resolve_vector_store("  ", "atlas-sync-30")
+
+        self.assertIs(result, store)
+        get_or_create.assert_called_once_with("atlas-sync-30")
+        get.assert_not_called()
 
 
 if __name__ == "__main__":

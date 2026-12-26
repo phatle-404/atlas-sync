@@ -21,13 +21,15 @@ Pipeline đồng bộ một tập **30 bài viết cố định** từ Zendesk H
 
 ## Vector Store sạch
 
-Pipeline không tự tìm hoặc tự tạo Vector Store. Cần tạo một store mới hoàn toàn một lần, sau đó cố định ID trong `OPENAI_VECTOR_STORE_ID`:
+Mặc định pipeline tìm Vector Store có tên chính xác `atlas-sync-30`. Nếu tìm thấy đúng một store, pipeline gọi retrieve bằng ID từ API rồi dùng store đó; nếu chưa có, pipeline tạo store mới và dùng ID trả về ngay trong lần chạy hiện tại. ID không cần lưu vào Railway Variables.
+
+Nếu tìm thấy nhiều store cùng tên, pipeline dừng với lỗi và yêu cầu xử lý trùng lặp hoặc đặt `OPENAI_VECTOR_STORE_ID` để chọn rõ một store. Có thể đặt biến này như override thủ công; khi được cấu hình, pipeline retrieve và xác thực đúng ID đó.
 
 ```powershell
-.venv\Scripts\python.exe -m src.cli.create_store --name atlas-sync-30 --force
+.venv\Scripts\python.exe -m src.cli.create_store --name atlas-sync-30
 ```
 
-Lệnh trên tạo store mới và ghi ID vào `.env`; store cũ không bị xóa hay sửa. Nếu triển khai bằng Docker, đặt cùng giá trị `OPENAI_VECTOR_STORE_ID` trong `.env` truyền cho container.
+Lệnh CLI tạo store thủ công và ghi ID vào `.env`; nó không cần thiết cho luồng `main.py` thông thường. `--force` tạo store mới dù đã có ID cấu hình và chỉ nên dùng có chủ đích. Store cũ không bị xóa hay sửa.
 
 Store được dùng phải là store chuyên dụng cho bộ 30 bài. Nếu phát hiện file ngoài danh sách mục tiêu, pipeline báo lỗi thay vì tự xóa dữ liệu.
 
@@ -62,7 +64,7 @@ Pipeline trả exit code `0` khi không có lỗi và store được xác minh; 
 # Chỉ convert 30 bài trong allowlist
 .venv\Scripts\python.exe -m src.cli.convert_markdown
 
-# Delta sync vào store đã cấu hình trong OPENAI_VECTOR_STORE_ID
+# Delta sync: dùng OPENAI_VECTOR_STORE_ID nếu có, nếu không tra/tạo atlas-sync-30
 .venv\Scripts\python.exe -m src.cli.upload_documents
 ```
 
@@ -87,7 +89,7 @@ docker run --rm --name atlas-sync --env-file .env -e DATA_DIR=/app/data -v atlas
 Xem `.env.example`. Các biến chính:
 
 - `OPENAI_API_KEY`, `OPENAI_BASE_URL` (optional, mặc định endpoint OpenAI; nếu điền `https://api.openai.com` sẽ tự thêm `/v1`), `OPENAI_MODEL_NAME` (mặc định `gpt-4.1-mini`)
-- `OPENAI_VECTOR_STORE_ID` (**bắt buộc** với `main.py`; phải trỏ tới store sạch dành riêng cho bộ 30 bài)
+- `OPENAI_VECTOR_STORE_ID` (optional override; mặc định pipeline tra/tạo store tên `atlas-sync-30`)
 - `DATA_DIR` (optional, mặc định `<project-root>/data`; Railway dùng `/data` khi mount Volume tại đường dẫn này)
 - `ARTICLE_URL`, `ZENDESK_API_VERSION`
 

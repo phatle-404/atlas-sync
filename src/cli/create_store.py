@@ -13,12 +13,14 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.integrations.openai_vector_store import (  # noqa: E402
+    DEFAULT_VECTOR_STORE_NAME,
     create_vector_store,
+    get_or_create_vector_store,
     get_vector_store,
 )
 from src.settings import OPENAI_VECTOR_STORE_ID, set_env_value  # noqa: E402
 
-DEFAULT_STORE_NAME = "atlas-sync"
+DEFAULT_STORE_NAME = DEFAULT_VECTOR_STORE_NAME
 
 
 def main() -> int:
@@ -51,8 +53,12 @@ def main() -> int:
                 )
                 return 0
 
-        store = create_vector_store(args.name)
-    except OpenAIError as exc:
+        store = (
+            create_vector_store(args.name)
+            if args.force
+            else get_or_create_vector_store(args.name)
+        )
+    except (OpenAIError, ValueError) as exc:
         print(f"ERROR: failed to access OpenAI Vector Store: {exc}")
         return 1
 
@@ -65,7 +71,7 @@ def main() -> int:
         )
         return 1
 
-    print(f"Created OpenAI Vector Store: {store.id} ({store.name})")
+    print(f"Using OpenAI Vector Store: {store.id} ({store.name})")
     print("Saved OPENAI_VECTOR_STORE_ID to .env")
     return 0
 

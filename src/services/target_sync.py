@@ -304,11 +304,7 @@ def sync_target_articles(
     """Synchronize only target articles and enforce an exact clean final store."""
     vector_store_id = vector_store_id.strip()
     if not vector_store_id:
-        raise ValueError(
-            "OPENAI_VECTOR_STORE_ID is required. Create a dedicated clean store "
-            "with `python -m src.cli.create_store --name atlas-sync-30 --force` "
-            "and pin its ID in the environment."
-        )
+        raise ValueError("A non-empty OpenAI Vector Store ID is required to sync.")
 
     target_ids = _normalize_article_ids(target_article_ids)
     items = load_markdown_items(markdown_dir)
